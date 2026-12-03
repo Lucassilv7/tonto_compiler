@@ -9,6 +9,9 @@ using namespace std;
 
 static unordered_map<string, int> tabela;
 static unordered_map<string, Simbolo> tabela_sintatica;
+static unordered_map<string, ClasseSemantica> classes_semanticas;
+static vector<GensetSemantico> gensets_semanticos;
+static vector<RelacaoExterna> relacoes_externas;
 
 void inserir(int tipo, const string& palavra) {
     tabela[palavra] = tipo;
@@ -86,4 +89,38 @@ void imprimir_relatorio_sintatico(){
     cout << "- Classes: " << qtd_classes << "\n";
     cout << "- Relacoes: " << qtd_relacoes << "\n";
     cout << "=========================================\n";
+}
+
+void registrar_classe(const string& nome, const string& estereotipo, const string& escopo, const vector<string>& pais) {
+    // Se a classe já existe, atualiza os campos sem apagar relações internas
+    auto& cls = classes_semanticas[nome];
+    cls.nome = nome;
+    cls.estereotipo = estereotipo;
+    cls.escopo = escopo;
+    for (const auto& p : pais)
+        cls.pais.push_back(p);
+}
+
+void adicionar_relacao_interna(const string& nome_classe, const string& estereotipo, const string& destino) {
+    classes_semanticas[nome_classe].relacoes_internas.push_back({estereotipo, destino});
+}
+
+void registrar_genset(const string& nome, bool is_disjoint, bool is_complete, const string& general, const vector<string>& specifis) {
+    gensets_semanticos.push_back({nome, is_disjoint, is_complete, general, specifis});
+}
+
+void registrar_relacao_externa(const string& estereotipo, const string& origem, const string& nome, const string& destino) {
+    relacoes_externas.push_back({estereotipo, origem, nome, destino});
+}
+
+unordered_map<string, ClasseSemantica>& obeter_classes() {
+    return classes_semanticas;
+}
+
+vector<GensetSemantico>& obter_gensets() {
+    return gensets_semanticos;
+}
+
+vector<RelacaoExterna>& obter_relacoes_externas() {
+    return relacoes_externas;
 }

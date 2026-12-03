@@ -71,7 +71,9 @@
 
 #include <iostream>
 #include <string>
+#include <vector>
 #include "tabela.h"
+#include "semantico.h"
 
 using namespace std;
 
@@ -83,9 +85,18 @@ extern FILE* yyin;
 
 void yyerror(const char* s);
 
+// Variáveis de contexto durante o parsing
 string pacote_atual = "global";
+string classe_atual = "";
+vector<string> lista_classes_temp;
 
-#line 89 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+// Variáveis temporárias para montagem de Gensets
+bool gs_disjoint = false;
+bool gs_complete = false;
+string gs_general = "";
+vector<string> gs_specifics;
+
+#line 100 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -126,19 +137,35 @@ enum yysymbol_kind_t
   YYSYMBOL_CONV_RELACAO = 10,              /* CONV_RELACAO  */
   YYSYMBOL_CONV_INSTANCIA = 11,            /* CONV_INSTANCIA  */
   YYSYMBOL_ERRO_LEXICO = 12,               /* ERRO_LEXICO  */
-  YYSYMBOL_13_ = 13,                       /* '{'  */
-  YYSYMBOL_14_ = 14,                       /* '}'  */
-  YYSYMBOL_YYACCEPT = 15,                  /* $accept  */
-  YYSYMBOL_ontologia = 16,                 /* ontologia  */
-  YYSYMBOL_construto = 17,                 /* construto  */
-  YYSYMBOL_declaracao_pacote_ou_import = 18, /* declaracao_pacote_ou_import  */
-  YYSYMBOL_declaracao_classe = 19,         /* declaracao_classe  */
-  YYSYMBOL_declaracao_enum = 20,           /* declaracao_enum  */
-  YYSYMBOL_lista_instancias = 21,          /* lista_instancias  */
-  YYSYMBOL_declaracao_genset = 22,         /* declaracao_genset  */
-  YYSYMBOL_declaracao_relacao = 23,        /* declaracao_relacao  */
-  YYSYMBOL_conteudo_generico = 24,         /* conteudo_generico  */
-  YYSYMBOL_token_qualquer = 25             /* token_qualquer  */
+  YYSYMBOL_CARDINALIDADE = 13,             /* CARDINALIDADE  */
+  YYSYMBOL_SETA = 14,                      /* SETA  */
+  YYSYMBOL_15_ = 15,                       /* '{'  */
+  YYSYMBOL_16_ = 16,                       /* '}'  */
+  YYSYMBOL_17_ = 17,                       /* ','  */
+  YYSYMBOL_18_ = 18,                       /* '@'  */
+  YYSYMBOL_19_ = 19,                       /* ':'  */
+  YYSYMBOL_YYACCEPT = 20,                  /* $accept  */
+  YYSYMBOL_ontologia = 21,                 /* ontologia  */
+  YYSYMBOL_construto = 22,                 /* construto  */
+  YYSYMBOL_declaracao_pacote_ou_import = 23, /* declaracao_pacote_ou_import  */
+  YYSYMBOL_estereotipo_ou_tipo_classe = 24, /* estereotipo_ou_tipo_classe  */
+  YYSYMBOL_declaracao_classe = 25,         /* declaracao_classe  */
+  YYSYMBOL_26_1 = 26,                      /* $@1  */
+  YYSYMBOL_27_2 = 27,                      /* $@2  */
+  YYSYMBOL_lista_classes = 28,             /* lista_classes  */
+  YYSYMBOL_corpo_classe = 29,              /* corpo_classe  */
+  YYSYMBOL_est_rel = 30,                   /* est_rel  */
+  YYSYMBOL_card_opt = 31,                  /* card_opt  */
+  YYSYMBOL_item_classe = 32,               /* item_classe  */
+  YYSYMBOL_declaracao_genset = 33,         /* declaracao_genset  */
+  YYSYMBOL_cabecalho_genset = 34,          /* cabecalho_genset  */
+  YYSYMBOL_corpo_genset = 35,              /* corpo_genset  */
+  YYSYMBOL_item_genset = 36,               /* item_genset  */
+  YYSYMBOL_37_3 = 37,                      /* $@3  */
+  YYSYMBOL_38_4 = 38,                      /* $@4  */
+  YYSYMBOL_kw_relation = 39,               /* kw_relation  */
+  YYSYMBOL_seta_opt = 40,                  /* seta_opt  */
+  YYSYMBOL_declaracao_relacao_externa = 41 /* declaracao_relacao_externa  */
 };
 typedef enum yysymbol_kind_t yysymbol_kind_t;
 
@@ -466,19 +493,19 @@ union yyalloc
 /* YYFINAL -- State number of the termination state.  */
 #define YYFINAL  2
 /* YYLAST -- Last index in YYTABLE.  */
-#define YYLAST   61
+#define YYLAST   64
 
 /* YYNTOKENS -- Number of terminals.  */
-#define YYNTOKENS  15
+#define YYNTOKENS  20
 /* YYNNTS -- Number of nonterminals.  */
-#define YYNNTS  11
+#define YYNNTS  22
 /* YYNRULES -- Number of rules.  */
-#define YYNRULES  32
+#define YYNRULES  59
 /* YYNSTATES -- Number of states.  */
-#define YYNSTATES  51
+#define YYNSTATES  85
 
 /* YYMAXUTOK -- Last valid token kind.  */
-#define YYMAXUTOK   267
+#define YYMAXUTOK   269
 
 
 /* YYTRANSLATE(TOKEN-NUM) -- Symbol number corresponding to TOKEN-NUM
@@ -496,15 +523,15 @@ static const yytype_int8 yytranslate[] =
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
+       2,     2,     2,     2,    17,     2,     2,     2,     2,     2,
+       2,     2,     2,     2,     2,     2,     2,     2,    19,     2,
+       2,     2,     2,     2,    18,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
-       2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
-       2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
-       2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
-       2,     2,     2,    13,     2,    14,     2,     2,     2,     2,
+       2,     2,     2,    15,     2,    16,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
@@ -518,17 +545,19 @@ static const yytype_int8 yytranslate[] =
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     1,     2,     3,     4,
-       5,     6,     7,     8,     9,    10,    11,    12
+       5,     6,     7,     8,     9,    10,    11,    12,    13,    14
 };
 
 #if YYDEBUG
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
-static const yytype_int8 yyrline[] =
+static const yytype_uint8 yyrline[] =
 {
-       0,    30,    30,    32,    37,    38,    39,    40,    41,    42,
-      47,    60,    64,    70,    74,    81,    89,    90,    91,    96,
-     105,   113,   115,   119,   119,   119,   120,   120,   120,   121,
-     121,   121,   122
+       0,    41,    41,    43,    47,    48,    49,    50,    51,    56,
+      68,    69,    74,    79,    79,    86,    86,    96,    97,   100,
+     102,   107,   108,   109,   112,   114,   119,   123,   127,   131,
+     131,   131,   132,   132,   132,   132,   133,   133,   133,   133,
+     133,   134,   139,   150,   153,   157,   163,   165,   169,   172,
+     175,   175,   178,   178,   185,   186,   189,   191,   195,   199
 };
 #endif
 
@@ -547,10 +576,13 @@ static const char *const yytname[] =
   "\"end of file\"", "error", "\"invalid token\"", "ESTEREOTIPO_CLASSE",
   "ESTEREOTIPO_RELACAO", "PALAVRA_RESERVADA", "TIPO_NATIVO",
   "META_ATRIBUTO", "TIPO_NOVO", "CONV_CLASSE", "CONV_RELACAO",
-  "CONV_INSTANCIA", "ERRO_LEXICO", "'{'", "'}'", "$accept", "ontologia",
-  "construto", "declaracao_pacote_ou_import", "declaracao_classe",
-  "declaracao_enum", "lista_instancias", "declaracao_genset",
-  "declaracao_relacao", "conteudo_generico", "token_qualquer", YY_NULLPTR
+  "CONV_INSTANCIA", "ERRO_LEXICO", "CARDINALIDADE", "SETA", "'{'", "'}'",
+  "','", "'@'", "':'", "$accept", "ontologia", "construto",
+  "declaracao_pacote_ou_import", "estereotipo_ou_tipo_classe",
+  "declaracao_classe", "$@1", "$@2", "lista_classes", "corpo_classe",
+  "est_rel", "card_opt", "item_classe", "declaracao_genset",
+  "cabecalho_genset", "corpo_genset", "item_genset", "$@3", "$@4",
+  "kw_relation", "seta_opt", "declaracao_relacao_externa", YY_NULLPTR
 };
 
 static const char *
@@ -560,7 +592,7 @@ yysymbol_name (yysymbol_kind_t yysymbol)
 }
 #endif
 
-#define YYPACT_NINF (-24)
+#define YYPACT_NINF (-46)
 
 #define yypact_value_is_default(Yyn) \
   ((Yyn) == YYPACT_NINF)
@@ -574,12 +606,15 @@ yysymbol_name (yysymbol_kind_t yysymbol)
    STATE-NUM.  */
 static const yytype_int8 yypact[] =
 {
-     -24,    43,   -24,   -24,     9,    21,     8,    40,   -24,   -24,
-     -24,   -24,   -24,   -24,     6,    41,    46,   -24,    39,    45,
-     -24,    47,    49,    44,   -24,     0,    50,    48,   -24,     1,
-      19,   -24,   -24,   -24,   -24,   -24,   -24,   -24,   -24,   -24,
-     -24,   -24,   -24,   -24,   -24,   -24,   -24,   -24,   -24,    31,
-     -24
+     -46,    23,   -46,   -46,   -46,    27,    33,   -46,   -46,   -46,
+      -8,   -46,   -46,    -7,   -46,   -46,   -46,     2,    16,   -46,
+      24,    32,    18,   -46,   -46,   -46,   -46,    34,    36,   -46,
+       9,   -46,    30,   -46,    29,    -1,    40,    41,   -46,   -46,
+      34,    42,    43,   -46,   -46,   -46,   -46,   -46,   -46,   -46,
+     -46,   -46,   -46,   -46,   -46,   -46,    25,   -46,    44,   -46,
+     -46,    36,   -46,    36,    45,   -46,   -46,   -46,   -46,    46,
+      39,    29,    29,    47,    51,    31,   -46,   -46,    48,   -46,
+      52,    50,   -46,    55,   -46
 };
 
 /* YYDEFACT[STATE-NUM] -- Default reduction number in state STATE-NUM.
@@ -587,26 +622,31 @@ static const yytype_int8 yypact[] =
    means the default is an error.  */
 static const yytype_int8 yydefact[] =
 {
-       2,     0,     1,     9,     0,     0,     0,     0,     3,     4,
-       5,     6,     7,     8,    11,     0,     0,    10,     0,     0,
-      21,     0,     0,    21,    12,     0,     0,     0,    16,     0,
-       0,    32,    28,    27,    26,    29,    30,    31,    23,    24,
-      25,    13,    22,    20,    21,    18,    17,    15,    14,     0,
-      19
+       2,     0,     1,     8,    10,     0,     0,    11,     3,     4,
+       0,     5,     6,     0,     7,    54,    55,     0,    44,     9,
+      12,     0,     0,    45,    13,    15,    46,    56,     0,    19,
+       0,    57,     0,    17,    14,     0,     0,     0,    42,    47,
+      56,     0,     0,    41,    21,    35,    32,    33,    34,    29,
+      30,    31,    36,    37,    16,    38,    40,    39,    24,    20,
+      48,     0,    49,     0,     0,    59,    18,    22,    23,    25,
+       0,    51,    53,     0,     0,    24,    58,    28,     0,    25,
+       0,    24,    27,     0,    26
 };
 
 /* YYPGOTO[NTERM-NUM].  */
 static const yytype_int8 yypgoto[] =
 {
-     -24,   -24,   -24,   -24,   -24,   -24,   -24,   -24,   -24,   -23,
-     -24
+     -46,   -46,   -46,   -46,   -46,   -46,   -46,   -46,   -41,   -46,
+     -46,   -45,   -46,   -46,   -46,   -46,   -46,   -46,   -46,   -46,
+      14,   -46
 };
 
 /* YYDEFGOTO[NTERM-NUM].  */
 static const yytype_int8 yydefgoto[] =
 {
-       0,     1,     8,     9,    10,    11,    29,    12,    13,    25,
-      42
+       0,     1,     8,     9,    10,    11,    28,    29,    34,    35,
+      58,    70,    59,    12,    13,    30,    39,    61,    63,    17,
+      32,    14
 };
 
 /* YYTABLE[YYPACT[STATE-NUM]] -- What to do in state STATE-NUM.  If
@@ -614,54 +654,61 @@ static const yytype_int8 yydefgoto[] =
    number is the opposite.  If YYTABLE_NINF, syntax error.  */
 static const yytype_int8 yytable[] =
 {
-      30,    31,    45,    32,    33,    34,    35,    36,    37,    38,
-      39,    40,    46,    16,    41,    47,    19,    17,    14,    20,
-      31,    49,    32,    33,    34,    35,    36,    37,    38,    39,
-      40,    15,    31,    48,    32,    33,    34,    35,    36,    37,
-      38,    39,    40,     2,     3,    50,     4,     5,     6,    18,
-      21,    22,    23,     7,    24,    28,     0,    26,    27,    43,
-       0,    44
+      43,    20,    21,    44,    45,    46,    47,    48,    49,    50,
+      51,    22,    52,    53,    36,    54,    55,    56,    57,    37,
+      71,    23,    72,     2,     3,    38,     4,     5,     6,    67,
+      80,    27,    15,     7,    24,    68,    83,    16,    18,    25,
+      40,    78,    19,    41,    79,    33,    42,    26,    31,    60,
+      62,    65,    66,    75,    64,     0,    76,    69,    73,    74,
+      77,    82,    81,    79,    84
 };
 
 static const yytype_int8 yycheck[] =
 {
-      23,     1,     1,     3,     4,     5,     6,     7,     8,     9,
-      10,    11,    11,     5,    14,    14,    10,     9,     9,    13,
-       1,    44,     3,     4,     5,     6,     7,     8,     9,    10,
-      11,    10,     1,    14,     3,     4,     5,     6,     7,     8,
-       9,    10,    11,     0,     1,    14,     3,     4,     5,     9,
-       9,     5,    13,    10,     9,    11,    -1,    10,     9,     9,
-      -1,    13
+       1,     9,     9,     4,     5,     6,     7,     8,     9,    10,
+      11,     9,    13,    14,     5,    16,    17,    18,    19,    10,
+      61,     5,    63,     0,     1,    16,     3,     4,     5,     4,
+      75,    13,     5,    10,    10,    10,    81,    10,     5,    15,
+      10,    10,     9,    13,    13,     9,    17,    15,    14,     9,
+       9,     9,     9,    14,    40,    -1,     9,    13,    13,    13,
+       9,     9,    14,    13,     9
 };
 
 /* YYSTOS[STATE-NUM] -- The symbol kind of the accessing symbol of
    state STATE-NUM.  */
 static const yytype_int8 yystos[] =
 {
-       0,    16,     0,     1,     3,     4,     5,    10,    17,    18,
-      19,    20,    22,    23,     9,    10,     5,     9,     9,    10,
-      13,     9,     5,    13,     9,    24,    10,     9,    11,    21,
-      24,     1,     3,     4,     5,     6,     7,     8,     9,    10,
-      11,    14,    25,     9,    13,     1,    11,    14,    14,    24,
-      14
+       0,    21,     0,     1,     3,     4,     5,    10,    22,    23,
+      24,    25,    33,    34,    41,     5,    10,    39,     5,     9,
+       9,     9,     9,     5,    10,    15,    15,    13,    26,    27,
+      35,    14,    40,     9,    28,    29,     5,    10,    16,    36,
+      10,    13,    17,     1,     4,     5,     6,     7,     8,     9,
+      10,    11,    13,    14,    16,    17,    18,    19,    30,    32,
+       9,    37,     9,    38,    40,     9,     9,     4,    10,    13,
+      31,    28,    28,    13,    13,    14,     9,     9,    10,    13,
+      31,    14,     9,    31,     9
 };
 
 /* YYR1[RULE-NUM] -- Symbol kind of the left-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr1[] =
 {
-       0,    15,    16,    16,    17,    17,    17,    17,    17,    17,
-      18,    19,    19,    19,    19,    20,    21,    21,    21,    22,
-      23,    24,    24,    25,    25,    25,    25,    25,    25,    25,
-      25,    25,    25
+       0,    20,    21,    21,    22,    22,    22,    22,    22,    23,
+      24,    24,    25,    26,    25,    27,    25,    28,    28,    29,
+      29,    30,    30,    30,    31,    31,    32,    32,    32,    32,
+      32,    32,    32,    32,    32,    32,    32,    32,    32,    32,
+      32,    32,    33,    34,    34,    34,    35,    35,    36,    36,
+      37,    36,    38,    36,    39,    39,    40,    40,    41,    41
 };
 
 /* YYR2[RULE-NUM] -- Number of symbols on the right-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr2[] =
 {
-       0,     2,     0,     2,     1,     1,     1,     1,     1,     1,
-       2,     2,     4,     5,     5,     5,     1,     2,     2,     7,
-       5,     0,     2,     1,     1,     1,     1,     1,     1,     1,
-       1,     1,     1
+       0,     2,     0,     2,     1,     1,     1,     1,     1,     2,
+       1,     1,     2,     0,     5,     0,     6,     1,     3,     0,
+       2,     1,     2,     2,     0,     1,     7,     5,     4,     1,
+       1,     1,     1,     1,     1,     1,     1,     1,     1,     1,
+       1,     1,     5,     1,     2,     3,     0,     2,     2,     2,
+       0,     3,     0,     3,     1,     1,     0,     1,     9,     7
 };
 
 
@@ -1124,14 +1171,14 @@ yyreduce:
   YY_REDUCE_PRINT (yyn);
   switch (yyn)
     {
-  case 9: /* construto: error  */
-#line 42 "src/parser.y"
+  case 8: /* construto: error  */
+#line 51 "src/parser.y"
             { yyerrok; yyclearin; }
-#line 1131 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+#line 1178 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
     break;
 
-  case 10: /* declaracao_pacote_ou_import: PALAVRA_RESERVADA CONV_CLASSE  */
-#line 47 "src/parser.y"
+  case 9: /* declaracao_pacote_ou_import: PALAVRA_RESERVADA CONV_CLASSE  */
+#line 56 "src/parser.y"
                                   {
         if (yyvsp[-1] == "package") {
             pacote_atual = yyvsp[0];
@@ -1140,99 +1187,228 @@ yyreduce:
             inserir_simbolo_sintatico(yyvsp[0], "IMPORT", "global");
         }
     }
-#line 1144 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+#line 1191 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
     break;
 
-  case 11: /* declaracao_classe: ESTEREOTIPO_CLASSE CONV_CLASSE  */
-#line 60 "src/parser.y"
-                                   {
-        inserir_simbolo_sintatico(yyvsp[0], "CLASSE (" + yyvsp[-1] + ")", pacote_atual);
-    }
-#line 1152 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+  case 10: /* estereotipo_ou_tipo_classe: ESTEREOTIPO_CLASSE  */
+#line 68 "src/parser.y"
+                       { yyval = yyvsp[0]; }
+#line 1197 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
     break;
 
-  case 12: /* declaracao_classe: ESTEREOTIPO_CLASSE CONV_CLASSE CONV_RELACAO CONV_CLASSE  */
-#line 64 "src/parser.y"
-                                                              {
-        if (yyvsp[-1] == "specializes") {
-            inserir_simbolo_sintatico(yyvsp[-2], "CLASSE (Subclasse de " + yyvsp[0] + ")", pacote_atual);
-        }
-    }
-#line 1162 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+  case 11: /* estereotipo_ou_tipo_classe: CONV_RELACAO  */
+#line 69 "src/parser.y"
+                       { yyval = yyvsp[0]; }
+#line 1203 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
     break;
 
-  case 13: /* declaracao_classe: ESTEREOTIPO_CLASSE CONV_CLASSE '{' conteudo_generico '}'  */
-#line 70 "src/parser.y"
-                                                               {
-        inserir_simbolo_sintatico(yyvsp[-3], "CLASSE (Com Atributos)", pacote_atual);
-    }
-#line 1170 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
-    break;
-
-  case 14: /* declaracao_classe: CONV_RELACAO CONV_CLASSE '{' conteudo_generico '}'  */
+  case 12: /* declaracao_classe: estereotipo_ou_tipo_classe CONV_CLASSE  */
 #line 74 "src/parser.y"
-                                                         {
-        inserir_simbolo_sintatico(yyvsp[-3], "CLASSE (" + yyvsp[-4] + ")", pacote_atual);
+                                           {
+        inserir_simbolo_sintatico(yyvsp[0], "CLASSE (" + yyvsp[-1] + ")", pacote_atual);
+        registrar_classe(yyvsp[0], yyvsp[-1], pacote_atual);
     }
-#line 1178 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+#line 1212 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
     break;
 
-  case 15: /* declaracao_enum: CONV_RELACAO CONV_CLASSE '{' lista_instancias '}'  */
-#line 81 "src/parser.y"
-                                                      {
-        if (yyvsp[-4] == "enum") {
-            inserir_simbolo_sintatico(yyvsp[-3], "ENUM", pacote_atual);
+  case 13: /* $@1: %empty  */
+#line 79 "src/parser.y"
+                                                          { lista_classes_temp.clear(); }
+#line 1218 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+    break;
+
+  case 14: /* declaracao_classe: estereotipo_ou_tipo_classe CONV_CLASSE CONV_RELACAO $@1 lista_classes  */
+#line 79 "src/parser.y"
+                                                                                                        {
+        if (yyvsp[-2] == "specializes") {
+            inserir_simbolo_sintatico(yyvsp[-3], "CLASSE (" + yyvsp[-4] + ")", pacote_atual);
+            registrar_classe(yyvsp[-3], yyvsp[-4], pacote_atual, lista_classes_temp);
         }
     }
-#line 1188 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+#line 1229 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
     break;
 
-  case 16: /* lista_instancias: CONV_INSTANCIA  */
-#line 89 "src/parser.y"
-                   { inserir_simbolo_sintatico(yyvsp[0], "INSTANCIA DO ENUM", pacote_atual); }
-#line 1194 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+  case 15: /* $@2: %empty  */
+#line 86 "src/parser.y"
+                                                 {
+        classe_atual = yyvsp[-1];
+        inserir_simbolo_sintatico(yyvsp[-1], "CLASSE (" + yyvsp[-2] + ")", pacote_atual);
+        registrar_classe(yyvsp[-1], yyvsp[-2], pacote_atual);
+    }
+#line 1239 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
     break;
 
-  case 17: /* lista_instancias: lista_instancias CONV_INSTANCIA  */
+  case 16: /* declaracao_classe: estereotipo_ou_tipo_classe CONV_CLASSE '{' $@2 corpo_classe '}'  */
 #line 90 "src/parser.y"
-                                      { inserir_simbolo_sintatico(yyvsp[0], "INSTANCIA DO ENUM", pacote_atual); }
-#line 1200 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+                       {
+        classe_atual = "";
+    }
+#line 1247 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
     break;
 
-  case 18: /* lista_instancias: lista_instancias error  */
-#line 91 "src/parser.y"
-                             { yyerrok; yyclearin; }
-#line 1206 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
-    break;
-
-  case 19: /* declaracao_genset: PALAVRA_RESERVADA PALAVRA_RESERVADA PALAVRA_RESERVADA CONV_CLASSE '{' conteudo_generico '}'  */
+  case 17: /* lista_classes: CONV_CLASSE  */
 #line 96 "src/parser.y"
-                                                                                                {
-        if (yyvsp[-6] == "disjoint" && yyvsp[-5] == "complete" && yyvsp[-4] == "genset") {
-            inserir_simbolo_sintatico(yyvsp[-3], "GENSET (Taxonomia)", pacote_atual);
-        }
-    }
-#line 1216 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+                { lista_classes_temp.push_back(yyvsp[0]); }
+#line 1253 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
     break;
 
-  case 20: /* declaracao_relacao: ESTEREOTIPO_RELACAO CONV_RELACAO CONV_CLASSE CONV_RELACAO CONV_CLASSE  */
-#line 105 "src/parser.y"
-                                                                          {
-        if (yyvsp[-3] == "relation") {
-            inserir_simbolo_sintatico(yyvsp[-1], "RELACAO EXTERNA", pacote_atual);
-        }
-    }
-#line 1226 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+  case 18: /* lista_classes: lista_classes ',' CONV_CLASSE  */
+#line 97 "src/parser.y"
+                                    { lista_classes_temp.push_back(yyvsp[0]); }
+#line 1259 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
     break;
 
-  case 32: /* token_qualquer: error  */
-#line 122 "src/parser.y"
+  case 21: /* est_rel: ESTEREOTIPO_RELACAO  */
+#line 107 "src/parser.y"
+                               { yyval = yyvsp[0]; }
+#line 1265 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+    break;
+
+  case 22: /* est_rel: '@' ESTEREOTIPO_RELACAO  */
+#line 108 "src/parser.y"
+                               { yyval = yyvsp[0]; }
+#line 1271 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+    break;
+
+  case 23: /* est_rel: '@' CONV_RELACAO  */
+#line 109 "src/parser.y"
+                               { yyval = yyvsp[0]; }
+#line 1277 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+    break;
+
+  case 26: /* item_classe: est_rel card_opt SETA CONV_RELACAO SETA card_opt CONV_CLASSE  */
+#line 119 "src/parser.y"
+                                                                 {
+        adicionar_relacao_interna(classe_atual, yyvsp[-6], yyvsp[0]);
+    }
+#line 1285 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+    break;
+
+  case 27: /* item_classe: est_rel card_opt SETA card_opt CONV_CLASSE  */
+#line 123 "src/parser.y"
+                                                 {
+        adicionar_relacao_interna(classe_atual, yyvsp[-4], yyvsp[0]);
+    }
+#line 1293 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+    break;
+
+  case 28: /* item_classe: est_rel CARDINALIDADE CARDINALIDADE CONV_CLASSE  */
+#line 127 "src/parser.y"
+                                                      {
+        adicionar_relacao_interna(classe_atual, yyvsp[-3], yyvsp[0]);
+    }
+#line 1301 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+    break;
+
+  case 41: /* item_classe: error  */
+#line 134 "src/parser.y"
             { yyerrok; yyclearin; }
-#line 1232 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+#line 1307 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+    break;
+
+  case 42: /* declaracao_genset: cabecalho_genset CONV_CLASSE '{' corpo_genset '}'  */
+#line 139 "src/parser.y"
+                                                      {
+        inserir_simbolo_sintatico(yyvsp[-3], "GENSET", pacote_atual);
+        registrar_genset(yyvsp[-3], gs_disjoint, gs_complete, gs_general, gs_specifics);
+        gs_disjoint = false;
+        gs_complete = false;
+        gs_general = "";
+        gs_specifics.clear();
+    }
+#line 1320 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+    break;
+
+  case 43: /* cabecalho_genset: PALAVRA_RESERVADA  */
+#line 150 "src/parser.y"
+                      {
+        gs_disjoint = false; gs_complete = false;
+    }
+#line 1328 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+    break;
+
+  case 44: /* cabecalho_genset: PALAVRA_RESERVADA PALAVRA_RESERVADA  */
+#line 153 "src/parser.y"
+                                          {
+        gs_disjoint = (yyvsp[-1] == "disjoint");
+        gs_complete = (yyvsp[-1] == "complete");
+    }
+#line 1337 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+    break;
+
+  case 45: /* cabecalho_genset: PALAVRA_RESERVADA PALAVRA_RESERVADA PALAVRA_RESERVADA  */
+#line 157 "src/parser.y"
+                                                            {
+        gs_disjoint = (yyvsp[-2] == "disjoint" || yyvsp[-1] == "disjoint");
+        gs_complete = (yyvsp[-2] == "complete" || yyvsp[-1] == "complete");
+    }
+#line 1346 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+    break;
+
+  case 48: /* item_genset: PALAVRA_RESERVADA CONV_CLASSE  */
+#line 169 "src/parser.y"
+                                  {
+        if (yyvsp[-1] == "general") gs_general = yyvsp[0];
+    }
+#line 1354 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+    break;
+
+  case 49: /* item_genset: CONV_RELACAO CONV_CLASSE  */
+#line 172 "src/parser.y"
+                               {
+        if (yyvsp[-1] == "general") gs_general = yyvsp[0];
+    }
+#line 1362 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+    break;
+
+  case 50: /* $@3: %empty  */
+#line 175 "src/parser.y"
+                        { lista_classes_temp.clear(); }
+#line 1368 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+    break;
+
+  case 51: /* item_genset: PALAVRA_RESERVADA $@3 lista_classes  */
+#line 175 "src/parser.y"
+                                                                      {
+        if (yyvsp[-2] == "specifics") gs_specifics = lista_classes_temp;
+    }
+#line 1376 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+    break;
+
+  case 52: /* $@4: %empty  */
+#line 178 "src/parser.y"
+                   { lista_classes_temp.clear(); }
+#line 1382 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+    break;
+
+  case 53: /* item_genset: CONV_RELACAO $@4 lista_classes  */
+#line 178 "src/parser.y"
+                                                                 {
+        if (yyvsp[-2] == "specifics") gs_specifics = lista_classes_temp;
+    }
+#line 1390 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+    break;
+
+  case 58: /* declaracao_relacao_externa: ESTEREOTIPO_RELACAO kw_relation CONV_CLASSE CARDINALIDADE seta_opt CONV_RELACAO seta_opt CARDINALIDADE CONV_CLASSE  */
+#line 195 "src/parser.y"
+                                                                                                                       {
+        inserir_simbolo_sintatico(yyvsp[-3], "RELACAO EXTERNA", pacote_atual);
+        registrar_relacao_externa(yyvsp[-8], yyvsp[-6], yyvsp[-3], yyvsp[0]);
+    }
+#line 1399 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+    break;
+
+  case 59: /* declaracao_relacao_externa: ESTEREOTIPO_RELACAO kw_relation CONV_CLASSE CARDINALIDADE seta_opt CARDINALIDADE CONV_CLASSE  */
+#line 199 "src/parser.y"
+                                                                                                   {
+        inserir_simbolo_sintatico(yyvsp[-6], "RELACAO EXTERNA", pacote_atual);
+        registrar_relacao_externa(yyvsp[-6], yyvsp[-4], "", yyvsp[0]);
+    }
+#line 1408 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
     break;
 
 
-#line 1236 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
+#line 1412 "/home/silv/Compiladores/tonto_compiler/build/parser.tab.cpp"
 
       default: break;
     }
@@ -1425,11 +1601,11 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 125 "src/parser.y"
+#line 205 "src/parser.y"
 
 
 void yyerror(const char* s) {
-    // Mantemos a função silenciosa para erros internos já recuperados pelo yyerrok
+    // Erros recuperados silenciosamente para não poluir o relatório semântico
 }
 
 int main(int argc, char** argv) {
@@ -1445,5 +1621,8 @@ int main(int argc, char** argv) {
 
     yyparse();
     imprimir_relatorio_sintatico();
+    executar_analise_semantica();
+
+    // No Passo 3 vamos chamar executar_analise_semantica() aqui!
     return 0;
 }

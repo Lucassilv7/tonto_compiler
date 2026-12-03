@@ -355,8 +355,8 @@ static void yynoreturn yy_fatal_error ( const char* msg  );
 	(yy_hold_char) = *yy_cp; \
 	*yy_cp = '\0'; \
 	(yy_c_buf_p) = yy_cp;
-#define YY_NUM_RULES 7
-#define YY_END_OF_BUFFER 8
+#define YY_NUM_RULES 10
+#define YY_END_OF_BUFFER 11
 /* This struct is not used in this scanner,
    but its presence is necessary. */
 struct yy_trans_info
@@ -364,11 +364,11 @@ struct yy_trans_info
 	flex_int32_t yy_verify;
 	flex_int32_t yy_nxt;
 	};
-static const flex_int16_t yy_accept[24] =
+static const flex_int16_t yy_accept[29] =
     {   0,
-        0,    0,    8,    6,    1,    2,    5,    6,    6,    6,
-        6,    4,    1,    0,    5,    3,    0,    4,    4,    0,
-        3,    0,    0
+        0,    0,   11,    9,    1,    2,    8,    6,    9,    9,
+        9,    9,    7,    8,    1,    5,    8,    3,    0,    7,
+        7,    0,    4,    0,    3,    0,    5,    0
     } ;
 
 static const YY_CHAR yy_ec[256] =
@@ -377,16 +377,16 @@ static const YY_CHAR yy_ec[256] =
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    2,    1,    1,    1,    1,    1,    1,    1,    4,
-        5,    6,    1,    1,    7,    8,    9,   10,   10,   10,
-       10,   10,   10,   10,   10,   10,   10,   11,    1,   12,
-        1,   13,    1,   14,   15,   15,   15,   15,   15,   15,
-       15,   15,   15,   15,   15,   15,   15,   15,   15,   15,
-       15,   15,   15,   15,   15,   15,   15,   15,   15,   15,
-       16,    1,   17,    1,   18,    1,   19,   19,   19,   19,
+        5,    6,    1,    7,    8,    9,   10,   11,   11,   11,
+       11,   11,   11,   11,   11,   11,   11,   12,    1,   13,
+        1,   14,    1,   15,   16,   16,   16,   16,   16,   16,
+       16,   16,   16,   16,   16,   16,   16,   16,   16,   16,
+       16,   16,   16,   16,   16,   16,   16,   16,   16,   16,
+       17,    1,   18,    1,   19,    1,   20,   20,   20,   20,
 
-       19,   19,   19,   19,   19,   19,   19,   19,   19,   19,
-       19,   19,   19,   19,   19,   19,   19,   19,   19,   19,
-       19,   19,   20,    1,   21,    1,    1,    1,    1,    1,
+       20,   20,   20,   20,   20,   20,   20,   20,   20,   20,
+       20,   20,   20,   20,   20,   20,   20,   20,   20,   20,
+       20,   20,   21,    1,   22,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
@@ -403,45 +403,47 @@ static const YY_CHAR yy_ec[256] =
         1,    1,    1,    1,    1
     } ;
 
-static const YY_CHAR yy_meta[22] =
+static const YY_CHAR yy_meta[23] =
     {   0,
         1,    1,    2,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
-        1
+        1,    1
     } ;
 
-static const flex_int16_t yy_base[25] =
+static const flex_int16_t yy_base[31] =
     {   0,
-        0,    0,   38,   39,   35,   39,   39,   29,   27,   25,
-       20,   12,   30,   17,   39,    0,   21,   16,    0,   12,
-        0,   17,   39,   22
+        0,    0,   43,   44,   40,   44,   44,   44,   33,   31,
+       29,   24,   12,   19,   34,   22,   44,    0,   22,   18,
+        0,    9,   44,   12,    0,   17,   44,   44,   32,   23
     } ;
 
-static const flex_int16_t yy_def[25] =
+static const flex_int16_t yy_def[31] =
     {   0,
-       23,    1,   23,   23,   23,   23,   23,   23,   23,   23,
-       23,   23,   23,   23,   23,   24,   23,   23,   12,   23,
-       24,   23,    0,   23
+       28,    1,   28,   28,   28,   28,   28,   28,   28,   28,
+       28,   28,   28,   29,   28,   28,   28,   30,   28,   28,
+       13,   29,   28,   28,   30,   28,   28,    0,   28,   28
     } ;
 
-static const flex_int16_t yy_nxt[61] =
+static const flex_int16_t yy_nxt[67] =
     {   0,
-        4,    5,    6,    7,    7,    7,    8,    9,   10,    4,
-        7,   11,    4,    7,   12,    7,    7,    4,   12,    7,
-        7,   18,   21,   15,   15,   18,   19,   22,   20,   19,
-       19,   13,   17,   16,   15,   14,   13,   23,    3,   23,
-       23,   23,   23,   23,   23,   23,   23,   23,   23,   23,
-       23,   23,   23,   23,   23,   23,   23,   23,   23,   23
+        4,    5,    6,    7,    7,    7,    8,    9,   10,   11,
+        4,    7,   12,    4,    7,   13,   14,    7,    4,   13,
+        7,    7,   20,   25,   27,   27,   23,   21,   20,   26,
+       21,   21,   22,   22,   24,   15,   23,   19,   18,   17,
+       16,   15,   28,    3,   28,   28,   28,   28,   28,   28,
+       28,   28,   28,   28,   28,   28,   28,   28,   28,   28,
+       28,   28,   28,   28,   28,   28
     } ;
 
-static const flex_int16_t yy_chk[61] =
+static const flex_int16_t yy_chk[67] =
     {   0,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
-        1,   12,   24,   22,   20,   18,   12,   17,   14,   12,
-       12,   13,   11,   10,    9,    8,    5,    3,   23,   23,
-       23,   23,   23,   23,   23,   23,   23,   23,   23,   23,
-       23,   23,   23,   23,   23,   23,   23,   23,   23,   23
+        1,    1,   13,   30,   26,   24,   22,   13,   20,   19,
+       13,   13,   29,   29,   16,   15,   14,   12,   11,   10,
+        9,    5,    3,   28,   28,   28,   28,   28,   28,   28,
+       28,   28,   28,   28,   28,   28,   28,   28,   28,   28,
+       28,   28,   28,   28,   28,   28
     } ;
 
 static yy_state_type yy_last_accepting_state;
@@ -489,9 +491,9 @@ int cont_meta = 0;
 const char* nome_categoria(int t);
 void processar_palavra(const string& s, int col_inicio);
 
-#line 493 "/home/silv/Compiladores/tonto_compiler/build/lex.yy.cpp"
-/* Definições Regulares  */
 #line 495 "/home/silv/Compiladores/tonto_compiler/build/lex.yy.cpp"
+/* Definições Regulares  */
+#line 497 "/home/silv/Compiladores/tonto_compiler/build/lex.yy.cpp"
 
 #define INITIAL 0
 
@@ -711,7 +713,7 @@ YY_DECL
 #line 47 "tonto.l"
 
 
-#line 715 "/home/silv/Compiladores/tonto_compiler/build/lex.yy.cpp"
+#line 717 "/home/silv/Compiladores/tonto_compiler/build/lex.yy.cpp"
 
 	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
@@ -738,13 +740,13 @@ yy_match:
 			while ( yy_chk[yy_base[yy_current_state] + yy_c] != yy_current_state )
 				{
 				yy_current_state = (int) yy_def[yy_current_state];
-				if ( yy_current_state >= 24 )
+				if ( yy_current_state >= 29 )
 					yy_c = yy_meta[yy_c];
 				}
 			yy_current_state = yy_nxt[yy_base[yy_current_state] + yy_c];
 			++yy_cp;
 			}
-		while ( yy_base[yy_current_state] != 39 );
+		while ( yy_base[yy_current_state] != 44 );
 
 yy_find_action:
 		yy_act = yy_accept[yy_current_state];
@@ -785,36 +787,52 @@ YY_RULE_SETUP
 { /* ignora comentários de linha */ }
 	YY_BREAK
 case 4:
+/* rule 4 can match eol */
+YY_RULE_SETUP
+#line 52 "tonto.l"
+{ yylval = string(yytext); return CARDINALIDADE; }
+	YY_BREAK
+case 5:
 YY_RULE_SETUP
 #line 53 "tonto.l"
+{ yylval = string(yytext); return SETA; }
+	YY_BREAK
+case 6:
+YY_RULE_SETUP
+#line 54 "tonto.l"
+{ yylval = ","; return ','; }
+	YY_BREAK
+case 7:
+YY_RULE_SETUP
+#line 57 "tonto.l"
 {
     int t = classificar(yytext);
     yylval = strdup(yytext); // Armazena o texto do token para o parser
     return t;
 }
 	YY_BREAK
-case 5:
+case 8:
 YY_RULE_SETUP
-#line 59 "tonto.l"
+#line 63 "tonto.l"
 {
         yylval = strdup(yytext); // Armazena o texto do token para o parser
         return yytext[0]; // Retorna o símbolo como token
      }
 	YY_BREAK
-case 6:
+case 9:
 YY_RULE_SETUP
-#line 64 "tonto.l"
+#line 68 "tonto.l"
 {
     cerr << "Erro lexico na linha " << linha << ", coluna " << (coluna - yyleng)
          << ": caractere nao reconhecido '" << yytext << "'" << endl;
 }
 	YY_BREAK
-case 7:
+case 10:
 YY_RULE_SETUP
-#line 69 "tonto.l"
+#line 73 "tonto.l"
 ECHO;
 	YY_BREAK
-#line 818 "/home/silv/Compiladores/tonto_compiler/build/lex.yy.cpp"
+#line 836 "/home/silv/Compiladores/tonto_compiler/build/lex.yy.cpp"
 case YY_STATE_EOF(INITIAL):
 	yyterminate();
 
@@ -1111,7 +1129,7 @@ static int yy_get_next_buffer (void)
 		while ( yy_chk[yy_base[yy_current_state] + yy_c] != yy_current_state )
 			{
 			yy_current_state = (int) yy_def[yy_current_state];
-			if ( yy_current_state >= 24 )
+			if ( yy_current_state >= 29 )
 				yy_c = yy_meta[yy_c];
 			}
 		yy_current_state = yy_nxt[yy_base[yy_current_state] + yy_c];
@@ -1139,11 +1157,11 @@ static int yy_get_next_buffer (void)
 	while ( yy_chk[yy_base[yy_current_state] + yy_c] != yy_current_state )
 		{
 		yy_current_state = (int) yy_def[yy_current_state];
-		if ( yy_current_state >= 24 )
+		if ( yy_current_state >= 29 )
 			yy_c = yy_meta[yy_c];
 		}
 	yy_current_state = yy_nxt[yy_base[yy_current_state] + yy_c];
-	yy_is_jam = (yy_current_state == 23);
+	yy_is_jam = (yy_current_state == 28);
 
 		return yy_is_jam ? 0 : yy_current_state;
 }
@@ -1819,7 +1837,7 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 69 "tonto.l"
+#line 73 "tonto.l"
 
 
 // 1) Tenta a tabela de palavras fixas (carregada de casos.txt).
@@ -1878,5 +1896,4 @@ void processar_palavra(const string& s, int col_inicio){
     cout << "<" << nome_categoria(t) << ", " << s << "> "
          << "linha " << linha << ", coluna " << col_inicio << endl;
 }
-
 

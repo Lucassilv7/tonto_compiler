@@ -48,7 +48,11 @@ simbolo "{"|"}"|"("|")"|"["|"]"|".."|"<>--"|"--<>"|"*"|"@"|":"
 
 {brancos} { /* ignora espaços/tabs, não conta como token */ }
 \n { linha++; coluna = 1; }
-"//"[^\n]* { /* ignora comentários de linha */ }
+"//"[^\n]*              { /* ignora comentários de linha */ }
+"["[^\]]*"]"            { yylval = string(yytext); return CARDINALIDADE; }
+"<>--"|"--<>"|"--"      { yylval = string(yytext); return SETA; }
+","                     { yylval = ","; return ','; }
+
 
 {palavra} {
     int t = classificar(yytext);
@@ -124,4 +128,3 @@ void processar_palavra(const string& s, int col_inicio){
     cout << "<" << nome_categoria(t) << ", " << s << "> "
          << "linha " << linha << ", coluna " << col_inicio << endl;
 }
-

@@ -24,4 +24,5 @@ add_executable(tonto
     ${BISON_Parser_OUTPUTS} 
     ${FLEX_Lexer_OUTPUTS} 
     src/tabela.cpp
+    src/semantico.cpp
 )

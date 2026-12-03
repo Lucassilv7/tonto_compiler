@@ -63,7 +63,9 @@ extern int yydebug;
     CONV_CLASSE = 264,             /* CONV_CLASSE  */
     CONV_RELACAO = 265,            /* CONV_RELACAO  */
     CONV_INSTANCIA = 266,          /* CONV_INSTANCIA  */
-    ERRO_LEXICO = 267              /* ERRO_LEXICO  */
+    ERRO_LEXICO = 267,             /* ERRO_LEXICO  */
+    CARDINALIDADE = 268,           /* CARDINALIDADE  */
+    SETA = 269                     /* SETA  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
